@@ -1,0 +1,19 @@
+[tool.poetry]
+name = "shared-modules"
+version = "0.1.0"
+description = "Shared logger and utils"
+authors = ["Your Name <you@example.com>"]
+packages = [
+  { include = "auth", from = "." },
+  { include = "logger", from = "." }
+]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+pydantic = "^2.11.7"
+fastapi = "^0.116.1"
+python-jose = "^3.5.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

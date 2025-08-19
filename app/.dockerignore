@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+*.env
+.git
+.gitignore
+dockerfile
+dockerfile.dev
+.env.tempalte
+README.md
+tests/
+*.log
