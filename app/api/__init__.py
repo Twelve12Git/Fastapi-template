@@ -11,7 +11,7 @@ from settings import SETTINGS
 
 setup_logger(
     "api",
-    SETTINGS.LOG.LEVEL_API,
-    SETTINGS.LOG.PATH_API,
+    level=SETTINGS.LOG.LEVEL_API,
+    log_dir_path=SETTINGS.LOG.PATH_API,
     echo=SETTINGS.LOG.ECHO
 )

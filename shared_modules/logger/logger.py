@@ -1,37 +1,18 @@
 import logging
 import sys
 from pathlib import Path
-from typing import Literal
-from datetime import datetime
+from typing import Callable, overload
 
-
-class TimestampedFileHandler(logging.FileHandler):
-        def __init__(self, base_path: Path, max_bytes: int, *args, **kwargs):
-            assert Path(base_path).is_dir(), f"{base_path} is not a valid directory"
-            self.base_path = base_path
-            self.max_bytes = max_bytes
-            self._set_new_filename()
-            super().__init__(self.current_file, *args, **kwargs)
-
-        def _set_new_filename(self):
-            timestamp = datetime.now().strftime("%Y-%m-%d__%H-%M-%S")
-            self.current_file = Path(self.base_path ,f"{timestamp}.log")
-
-        def emit(self, record):
-            try:
-                if self.stream and self.stream.tell() >= self.max_bytes:
-                    self.close()
-                    self._set_new_filename()
-                    self.baseFilename = str(self.current_file)
-                    self.stream = self._open()
-            except Exception:
-                self.handleError(record)
-            super().emit(record)
+from .handlers import TimestampedFileHandler
+from .configs import LoggerConfig
 
 def setup_logger(
         name: str,
-        level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
-        out_dir: str,
+        log_dir_path: Path | str,
+        level: int = logging.INFO,
+        max_file_size: int = 1024**2,
+        max_dir_size: int = 1024**2 * 50,
+        log_file_format: str | Callable[[], str] = "%Y-%m-%d__%H-%M-%S.log",
         echo: bool = False,
         log_fomat: str = "%(asctime)s | %(name)s | %(levelname)-8s | %(message)s"
     ) -> logging.Logger:
@@ -43,8 +24,10 @@ def setup_logger(
     formatter = logging.Formatter(log_fomat)
 
     file_handler = TimestampedFileHandler(
-        out_dir,
-        max_bytes=1024**2,
+        log_dir_path,
+        file_max_bytes=max_file_size,
+        dir_max_bytes=max_dir_size,
+        file_format=log_file_format,
         mode="a",
         encoding="utf-8"
     )
@@ -57,5 +40,27 @@ def setup_logger(
         stream_handler = logging.StreamHandler(sys.stdout)
         stream_handler.setFormatter(formatter)
         logger.addHandler(stream_handler)
+    
+    return logger
+
+def setup_logger_from_config(
+        config: LoggerConfig,
+    ) -> logging.Logger:
+    logger = logging.getLogger(config.name)
+
+    if logger.handlers:
+        return logger
+    if config.echo:
+        config.handlers.append((logging.StreamHandler(sys.stdout), None))
+
+    default_formatter = logging.Formatter(config.default_format)
+
+    for handler, formatter in config.handlers:
+        if formatter is None:
+            formatter = default_formatter
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+
+    logger.setLevel(config.level)
     
     return logger

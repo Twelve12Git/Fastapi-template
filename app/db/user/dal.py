@@ -10,7 +10,7 @@ class UserDAL(BaseDAL):
     async def create(self, email: str, password: str) -> UserModel:
         """Create new user.
 
-            :param email: uniq user email. Validation with re `r"^\S+@\S+\.\S+$"`
+            :param email: uniq user email. Validation with re `^\S+@\S+\.\S+$`
             :type email: str
             :return `UserModel`: 
             :raise db.exceptions.EntityAlreadyExist: If `email` is already used.
